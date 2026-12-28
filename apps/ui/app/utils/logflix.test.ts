@@ -11,11 +11,11 @@ test('links by TMDB id first, with the media type', () => {
 
 test('falls back to the IMDb id, then the TVDB id', () => {
   expect(ids({ imdbId: 'tt0903747', tvdbId: 81189 })).toBe('https://logflix.eu/imdb/tt0903747')
-  expect(ids({ tvdbId: 81189 })).toBe('https://logflix.eu/tvdb/81189')
+  expect(ids({ tvdbId: 81189 })).toBe('https://logflix.eu/tvdb/tv/81189')
 })
 
 test('skips a TMDB id that is unknown or that TMDB has no entry for', () => {
-  expect(ids({ tmdbId: 0, tvdbId: 81189 })).toBe('https://logflix.eu/tvdb/81189')
+  expect(ids({ tmdbId: 0, tvdbId: 81189 })).toBe('https://logflix.eu/tvdb/tv/81189')
   expect(ids({ tmdbId: 1396, metadata: null, imdbId: 'tt0903747' })).toBe('https://logflix.eu/imdb/tt0903747')
   expect(ids({ tmdbId: 1396, metadata: null })).toBeNull()
 })
@@ -24,6 +24,7 @@ test('adds the prefix some peers leave out of the IMDb id', () => {
   expect(ids({ imdbId: '0903747' })).toBe('https://logflix.eu/imdb/tt0903747')
 })
 
-test('has no link for a title without ids', () => {
+test('has no link for a title without a usable id', () => {
   expect(ids({})).toBeNull()
+  expect(ids({ mediaType: 'movie', tvdbId: 81189 })).toBeNull()
 })
