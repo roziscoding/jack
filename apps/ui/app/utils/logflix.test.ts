@@ -14,6 +14,12 @@ test('falls back to the IMDb id, then the TVDB id', () => {
   expect(ids({ tvdbId: 81189 })).toBe('https://logflix.eu/tvdb/81189')
 })
 
+test('skips a TMDB id that is unknown or that TMDB has no entry for', () => {
+  expect(ids({ tmdbId: 0, tvdbId: 81189 })).toBe('https://logflix.eu/tvdb/81189')
+  expect(ids({ tmdbId: 1396, metadata: null, imdbId: 'tt0903747' })).toBe('https://logflix.eu/imdb/tt0903747')
+  expect(ids({ tmdbId: 1396, metadata: null })).toBeNull()
+})
+
 test('adds the prefix some peers leave out of the IMDb id', () => {
   expect(ids({ imdbId: '0903747' })).toBe('https://logflix.eu/imdb/tt0903747')
 })

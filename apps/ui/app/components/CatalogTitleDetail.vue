@@ -69,11 +69,7 @@ const downloadHint = computed(() => {
     return 'Downloads every available episode of this series.'
   return null
 })
-// Without TMDB metadata, a title with a TMDB id isn't on TMDB, so the Logflix link
-// wouldn't resolve either.
-const logflixUrl = computed(() => props.title.tmdbId != null && meta.value == null
-  ? null
-  : logflixTitleUrl(props.title))
+const logflixUrl = computed(() => logflixTitleUrl(props.title))
 </script>
 
 <template>
@@ -103,7 +99,7 @@ const logflixUrl = computed(() => props.title.tmdbId != null && meta.value == nu
       No description available.
     </p>
 
-    <UTooltip :disabled="!!logflixUrl" text="No TMDB metadata found for this title." :delay-duration="0">
+    <UTooltip :disabled="!!logflixUrl" text="This title has no id that Logflix can find it by." :delay-duration="0">
       <!-- Wrap in a span so the tooltip still fires while the button is disabled:
            a native disabled button swallows hover events, so pointer-events-none on it
            lets them fall through to this trigger. -->
