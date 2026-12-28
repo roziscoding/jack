@@ -69,12 +69,11 @@ const downloadHint = computed(() => {
     return 'Downloads every available episode of this series.'
   return null
 })
-// Logflix keys both movies and TV off the TMDB id (e.g. /movie/1301421, /tv/246461).
-// Only link out once TMDB metadata actually resolved — a bare id with no data means
-// the title isn't on TMDB, so the Logflix page wouldn't resolve either.
-const logflixUrl = computed(() => props.title.tmdbId == null || meta.value == null
+// Without TMDB metadata, a title with a TMDB id isn't on TMDB, so the Logflix link
+// wouldn't resolve either.
+const logflixUrl = computed(() => props.title.tmdbId != null && meta.value == null
   ? null
-  : `https://logflix.eu/${props.title.mediaType}/${props.title.tmdbId}`)
+  : logflixTitleUrl(props.title))
 </script>
 
 <template>
