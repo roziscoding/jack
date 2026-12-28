@@ -69,7 +69,10 @@ const downloadHint = computed(() => {
     return 'Downloads every available episode of this series.'
   return null
 })
-const logflixUrl = computed(() => logflixTitleUrl(props.title))
+// Without metadata the TMDB id may be unknown to TMDB, so the other ids go first. It's
+// still the last resort, since metadata is also missing when jack has no TMDB key.
+const logflixUrl = computed(() => logflixTitleUrl({ ...props.title, metadata: meta.value })
+  ?? logflixTitleUrl(props.title))
 </script>
 
 <template>
