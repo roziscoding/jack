@@ -7,12 +7,12 @@ import z from 'zod'
 import { PeerCatalogResponse } from '../../lib/peer-catalog'
 import { logger } from '../../logger'
 
-// Strip characters that could break out of the quoted filename or inject extra
-// response headers (CR/LF/quote). The name comes from a trusted *arr basename, so
-// this is defense-in-depth.
-const UNSAFE_FILENAME_CHARS = /["\r\n]/g
+// Replace everything but printable ASCII, plus quotes and backslashes. Header values
+// can't hold characters outside Latin-1 (`new Response` throws on them), and quotes or
+// CR/LF could break out of the quoted filename or inject extra response headers.
+const UNSAFE_FILENAME_CHARS = /[^\x20-\x7E]|["\\]/gu
 function safeFilename(name: string): string {
-  return name.replace(UNSAFE_FILENAME_CHARS, '')
+  return name.replace(UNSAFE_FILENAME_CHARS, '_')
 }
 
 const CreateTransfer = z.object({
