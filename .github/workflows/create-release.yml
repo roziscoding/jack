@@ -43,7 +43,7 @@ jobs:
           bunx semantic-release@25.0.9
 
           TAG="$(git tag --points-at HEAD --list 'v*' --sort=-version:refname | head -n1)"
-          if [ -n "$TAG" ] && ! gh release view "$TAG" >/dev/null; then
+          if [ -n "$TAG" ]; then
             echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           fi
 
@@ -54,6 +54,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+
+          # A retry can still need to dispatch Docker after creating the release.
+          if gh release view "$TAG" >/dev/null; then
+            exit 0
+          fi
 
           PREV_TAG="$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)"
 
