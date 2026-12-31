@@ -122,6 +122,14 @@ describe('GET /peer/items/:id/file range responses', () => {
     expect(res.headers.get('Content-Length')).toBe('10')
   })
 
+  test('serves a file whose name is not valid in a header', async () => {
+    filePath = join(tempDir, 'Movie “quoted” 🎬.mkv')
+    await Bun.write(filePath, new Uint8Array([0, 1, 2, 3]))
+    const res = await appForFile().request('/peer/items/remote1:movie:1/file')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Disposition')).toBe('attachment; filename="Movie _quoted_ _.mkv"')
+  })
+
   test('serves 206 + Content-Range for a valid range', async () => {
     const res = await appForFile().request('/peer/items/remote1:movie:1/file', {
       headers: { Range: 'bytes=2-4' },
